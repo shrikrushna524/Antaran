@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antaran — Problem-Solution Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FEC51E;
+    --charcoal: #212222;
+    --matte: #111111;
+    --gold: #D4AF37;
+    --gold-light: #e8c84a;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --text: #f0f0f0;
+    --text-dim: #888;
+    --sidebar-w: 260px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--matte);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--charcoal);
+    border-right: 1px solid rgba(254,197,30,0.15);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .logo-mark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 28px;
+    color: var(--yellow);
+    letter-spacing: -1px;
+    text-shadow: 0 0 30px rgba(254,197,30,0.4);
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 0;
+    overflow-y: auto;
+  }
+
+  .nav-section-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 12px 24px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    border-left: 3px solid transparent;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .nav-item:hover {
+    background: rgba(254,197,30,0.08);
+    border-left-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  .nav-item.locked {
+    opacity: 0.45;
+    cursor: pointer;
+  }
+
+  .nav-item.locked:hover {
+    background: rgba(255,255,255,0.04);
+    border-left-color: rgba(255,255,255,0.15);
+    color: var(--text);
+  }
+
+  .nav-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .nav-label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .lock-badge {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .sidebar-footer {
+    padding: 16px 24px 24px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .login-btn-sidebar {
+    width: 100%;
+    padding: 11px;
+    background: var(--yellow);
+    color: var(--matte);
+    border: none;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .login-btn-sidebar:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-w);
+    right: 0;
+    height: 60px;
+    background: rgba(17,17,17,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(254,197,30,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 32px;
+    z-index: 90;
+    gap: 16px;
+  }
+
+  .profile-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+
+  .profile-area:hover { background: rgba(255,255,255,0.06); }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--yellow) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--matte);
+  }
+
+  .profile-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .topbar-coins {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(254,197,30,0.1);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--yellow);
+    border: 1px solid rgba(254,197,30,0.2);
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    padding-top: 60px;
+    min-height: 100vh;
+  }
+
+  /* ── HERO 3D SCENE ── */
+  .hero {
+    position: relative;
+    height: 90vh;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 0 60px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 70% 50%, rgba(254,197,30,0.07) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 80%, rgba(212,175,55,0.05) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(254,197,30,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(254,197,30,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 80%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(254,197,30,0.12);
+    border: 1px solid rgba(254,197,30,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11px;
+    color: var(--yellow);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .tag-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+
+  .hero-title .accent { color: var(--yellow); }
+
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #aaa;
+    max-width: 420px;
+    margin-bottom: 36px;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    padding: 14px 28px;
+    background: var(--yellow);
+    color: var(--matte);
+    border: none;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(254,197,30,0.3);
+  }
+
+  .btn-secondary {
+    padding: 14px 28px;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  /* 3D SCENE */
+  .scene-3d {
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 520px;
+    height: 460px;
+    perspective: 1000px;
+  }
+
+  .device-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: rotateX(5deg) rotateY(-15deg) translateY(0); }
+    50% { transform: rotateX(5deg) rotateY(-15deg) translateY(-18px); }
+  }
+
+  /* Laptop */
+  .laptop {
+    position: absolute;
+    bottom: 60px;
+    left: 40px;
+    width: 340px;
+    transform-style: preserve-3d;
+  }
+
+  .laptop-screen {
+    width: 340px;
+    height: 210px;
+    background: linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 100%);
+    border-radius: 10px 10px 0 0;
+    border: 2px solid rgba(254,197,30,0.3);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(254,197,30,0.15), inset 0 0 30px rgba(0,0,0,0.5);
+  }
+
+  .screen-content {
+    padding: 14px;
+    height: 100%;
+  }
+
+  .screen-topbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+
+  .screen-ui {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 8px;
+    height: calc(100% - 28px);
+  }
+
+  .screen-sidebar {
+    background: rgba(254,197,30,0.08);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+
+  .screen-sb-item {
+    height: 8px;
+    background: rgba(254,197,30,0.3);
+    border-radius: 2px;
+  }
+
+  .screen-sb-item.active { background: var(--yellow); }
+
+  .screen-main {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .screen-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    padding: 6px 8px;
+    border-left: 2px solid var(--gold);
+    flex: 1;
+  }
+
+  .screen-card-title {
+    height: 5px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 2px;
+    margin-bottom: 4px;
+    width: 60%;
+  }
+
+  .screen-card-line {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin-bottom: 3px;
+  }
+
+  .screen-glow {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(254,197,30,0.04) 100%);
+    pointer-events: none;
+  }
+
+  .laptop-base {
+    width: 340px;
+    height: 20px;
+    background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 100%);
+    border-radius: 0 0 8px 8px;
+    border: 1px solid rgba(254,197,30,0.2);
+    border-top: none;
+    position: relative;
+  }
+
+  .laptop-trackpad {
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 12px;
+    background: linear-gradient(180deg, #222 0%, #1a1a1a 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 3px;
+  }
+
+  /* Phone */
+  .phone {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 110px;
+    height: 220px;
+    background: linear-gradient(160deg, #1e1e1e 0%, #2c2c2c 100%);
+    border-radius: 20px;
+    border: 2px solid rgba(212,175,55,0.4);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 20px rgba(212,175,55,0.1);
+    overflow: hidden;
+    transform: rotate(8deg);
+  }
+
+  .phone-notch {
+    width: 40px;
+    height: 10px;
+    background: #111;
+    border-radius: 0 0 8px 8px;
+    margin: 6px auto 0;
+  }
+
+  .phone-content {
+    padding: 8px;
+    margin-top: 4px;
+  }
+
+  .phone-card {
+    background: rgba(254,197,30,0.12);
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 6px;
+    border: 1px solid rgba(254,197,30,0.2);
+  }
+
+  .phone-bar {
+    height: 5px;
+    background: rgba(254,197,30,0.4);
+    border-radius: 2px;
+    margin-bottom: 4px;
+  }
+
+  .phone-bar.short { width: 65%; }
+  .phone-bar.shorter { width: 40%; background: rgba(255,255,255,0.2); }
+
+  /* Trophy */
+  .trophy-widget {
+    position: absolute;
+    top: 50px;
+    left: 10px;
+    background: linear-gradient(135deg, rgba(212,175,55,0.15) 0%, rgba(254,197,30,0.08) 100%);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 12px;
+    padding: 12px 16px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .trophy-icon { font-size: 24px; margin-bottom: 4px; }
+  .trophy-label { font-size: 9px; color: var(--gold); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+  .trophy-val { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; color: var(--yellow); }
+
+  /* Floating particles */
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: drift linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes drift {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    background: var(--charcoal);
+    border-top: 1px solid rgba(254,197,30,0.1);
+    border-bottom: 1px solid rgba(254,197,30,0.1);
+    padding: 20px 60px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 0 20px;
+    border-right: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--yellow);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── FEATURES ── */
+  .section {
+    padding: 70px 60px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 36px;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  .section-title .accent { color: var(--yellow); }
+
+  .section-sub {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 40px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: var(--charcoal);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 28px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(254,197,30,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover { border-color: rgba(254,197,30,0.3); transform: translateY(-4px); }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    background: rgba(254,197,30,0.12);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(254,197,30,0.2);
+  }
+
+  .feature-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .feature-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  /* ── MODAL SYSTEM ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--charcoal);
+    border: 1px solid rgba(254,197,30,0.2);
+    border-radius: 16px;
+    width: min(520px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.25s;
+    position: relative;
+  }
+
+  .modal-overlay.active .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+  }
+
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: none;
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .modal-close:hover { background: rgba(255,255,255,0.12); }
+
+  .modal-body { padding: 24px 28px 28px; }
+
+  /* Tab switcher */
+  .tab-switch {
+    display: flex;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 24px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 9px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--yellow);
+    color: var(--matte);
+  }
+
+  /* Form fields */
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .form-input, .form-select {
+    width: 100%;
+    padding: 11px 14px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--yellow);
+  }
+
+  .form-input::placeholder { color: #555; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .radio-group {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .radio-option {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .radio-option input { accent-color: var(--yellow); }
+  .radio-option.selected { border-color: var(--yellow); background: rgba(254,197,30,0.07); color: var(--yellow); }
+
+  .submit-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--yellow);
+    color: var(--matte);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .submit-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .divider {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 12px;
+    margin: 16px 0;
+    position: relative;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: calc(50% - 30px);
+    height: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  .divider::before { left: 0; }
+  .divider::after { right: 0; }
+
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(254,197,30,0.2), transparent);
+    margin: 0 60px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--charcoal);
+    border: 1px solid rgba(254,197,30,0.3);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    z-index: 2000;
+    transform: translateX(120%);
+    transition: transform 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 320px;
+  }
+
+  .toast.show { transform: translateX(0); }
+  .toast-icon { font-size: 18px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(254,197,30,0.3); border-radius: 3px; }
+
+  /* Locked screen */
+  .locked-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .locked-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .locked-card {
+    background: var(--charcoal);
+    border: 1px solid rgba(254,197,30,0.3);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    max-width: 380px;
+  }
+
+  .locked-icon { font-size: 48px; margin-bottom: 16px; }
+
+  .locked-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  .locked-desc { font-size: 14px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.6; }
+
+  .form-select option { background: var(--charcoal); }
+
+  /* Profile dropdown */
+  .profile-dropdown {
+    position: fixed;
+    top: 68px;
+    right: 20px;
+    background: var(--charcoal);
+    border: 1px solid rgba(254,197,30,0.2);
+    border-radius: 12px;
+    padding: 8px;
+    min-width: 200px;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+
+  .profile-dropdown.active { display: block; }
+
+  .pd-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+
+  .pd-item:hover { background: rgba(255,255,255,0.06); }
+  .pd-item.logout { color: #e55; }
+  .pd-item.logout:hover { background: rgba(229,85,85,0.1); }
+
+  .pd-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 4px 0; }
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .main, .topbar { margin-left: 0; left: 0; }
+    .scene-3d { display: none; }
+    .stats-bar { grid-template-columns: repeat(2,1fr); padding: 20px 24px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .hero { padding: 0 24px; }
+    .section { padding: 50px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">ANTARAN</div>
+    <div class="logo-sub">Problem-Solution Marketplace</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Explore</div>
+
+    <div class="nav-item locked" onclick="requireLogin('Problems')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><circle cx="12" cy="12" r="10"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span class="nav-label">Problems</span>
+      <span class="lock-badge">🔒</span>
+    </div>
+
+    <div class="nav-item locked" onclick="requireLogin('Leaderboard')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+      </svg>
+      <span class="nav-label">Leaderboard</span>
+      <span class="lock-badge">🔒</span>
+    </div>
+
+    <div class="nav-item locked" onclick="requireLogin('Preview')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span class="nav-label">Preview</span>
+      <span class="lock-badge">🔒</span>
+    </div>
+
+    <div class="nav-item locked" onclick="requireLogin('Profile Details')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span class="nav-label">Profile Details</span>
+      <span class="lock-badge">🔒</span>
+    </div>
+
+    <div class="nav-section-label" style="margin-top:8px;">Account</div>
+
+    <div class="nav-item" onclick="openAuth('student')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+      <span class="nav-label">Student Login</span>
+    </div>
+
+    <div class="nav-item" onclick="openAuth('expert')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+      <span class="nav-label">Expert Login</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="login-btn-sidebar" onclick="openAuth(null)">Sign In / Register</button>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-coins" id="coinDisplay" style="display:none">
+    🪙 <span id="coinBalance">0</span> coins
+  </div>
+  <div class="profile-area" onclick="toggleProfileDropdown()" id="profileBtn">
+    <div class="avatar" id="avatarEl">?</div>
+    <span class="profile-name" id="profileNameEl">Guest</span>
+  </div>
+</header>
+
+<!-- Profile Dropdown -->
+<div class="profile-dropdown" id="profileDropdown">
+  <div class="pd-item" id="ddLoginBtn" onclick="openAuth(null)">
+    <span>🔑</span> Login / Register
+  </div>
+  <div class="pd-item" id="ddProfileBtn" style="display:none" onclick="requireLogin('Profile Details')">
+    <span>👤</span> My Profile
+  </div>
+  <div class="pd-divider" id="ddDiv" style="display:none"></div>
+  <div class="pd-item logout" id="ddLogoutBtn" style="display:none" onclick="logout()">
+    <span>🚪</span> Logout
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+
+    <!-- Particles -->
+    <div id="particles"></div>
+
+    <div class="hero-content">
+      <div class="hero-tag">
+        <div class="tag-dot"></div>
+        India's Problem-Solution Marketplace
+      </div>
+      <h1 class="hero-title">
+        Where Problems<br>Find <span class="accent">Solutions</span>
+      </h1>
+      <p class="hero-desc">
+        Antaran connects companies facing real technical challenges with students and experienced professionals ready to solve them — through a transparent, incentivised platform.
+      </p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="openAuth(null)">Get Started</button>
+        <button class="btn-secondary" onclick="requireLogin('Preview')">Explore Problems</button>
+      </div>
+    </div>
+
+    <!-- 3D Scene -->
+    <div class="scene-3d">
+      <div class="device-wrapper">
+        <!-- Trophy Widget -->
+        <div class="trophy-widget">
+          <div class="trophy-icon">🏆</div>
+          <div class="trophy-label">Top Solver</div>
+          <div class="trophy-val">#1</div>
+        </div>
+        <!-- Laptop -->
+        <div class="laptop">
+          <div class="laptop-screen">
+            <div class="screen-glow"></div>
+            <div class="screen-content">
+              <div class="screen-topbar">
+                <div class="dot dot-r"></div>
+                <div class="dot dot-y"></div>
+                <div class="dot dot-g"></div>
+              </div>
+              <div class="screen-ui">
+                <div class="screen-sidebar">
+                  <div class="screen-sb-item active"></div>
+                  <div class="screen-sb-item"></div>
+                  <div class="screen-sb-item"></div>
+                  <div class="screen-sb-item"></div>
+                  <div class="screen-sb-item"></div>
+                </div>
+                <div class="screen-main">
+                  <div class="screen-card">
+                    <div class="screen-card-title"></div>
+                    <div class="screen-card-line"></div>
+                    <div class="screen-card-line" style="width:80%"></div>
+                  </div>
+                  <div class="screen-card">
+                    <div class="screen-card-title" style="width:45%"></div>
+                    <div class="screen-card-line"></div>
+                  </div>
+                  <div class="screen-card">
+                    <div class="screen-card-title" style="width:70%"></div>
+                    <div class="screen-card-line"></div>
+                    <div class="screen-card-line" style="width:55%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="laptop-base">
+            <div class="laptop-trackpad"></div>
+          </div>
+        </div>
+        <!-- Phone -->
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-content">
+            <div class="phone-card">
+              <div class="phone-bar"></div>
+              <div class="phone-bar short"></div>
+              <div class="phone-bar shorter"></div>
+            </div>
+            <div class="phone-card">
+              <div class="phone-bar short"></div>
+              <div class="phone-bar shorter"></div>
+            </div>
+            <div class="phone-card">
+              <div class="phone-bar"></div>
+              <div class="phone-bar shorter"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-number" id="c1">0</span>
+      <span class="stat-label">Problems Posted</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" id="c2">0</span>
+      <span class="stat-label">Solutions Submitted</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" id="c3">0</span>
+      <span class="stat-label">Active Experts</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number" id="c4">0</span>
+      <span class="stat-label">Coins Distributed</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <h2 class="section-title">Built for <span class="accent">Real Impact</span></h2>
+    <p class="section-sub">Three roles, one platform — connecting problems to solutions</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🏢</div>
+        <div class="feature-title">Post a Problem</div>
+        <div class="feature-desc">Companies and individuals post technical challenges with rewards, deadlines, and categories. Get solutions from vetted talent without long-term commitments.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎓</div>
+        <div class="feature-title">Student Solvers</div>
+        <div class="feature-desc">University students and recent graduates solve real industry problems, building a verified portfolio and earning coins, rankings, and certifications.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💼</div>
+        <div class="feature-title">Expert Professionals</div>
+        <div class="feature-desc">Retired or experienced tech professionals engage with short-term, intellectually stimulating challenges — earning coins and building a verified reputation.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏆</div>
+        <div class="feature-title">Dynamic Leaderboard</div>
+        <div class="feature-desc">Transparent ranking based on votes, accepted solutions, and community activity. The best solvers rise to the top.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🪙</div>
+        <div class="feature-title">Coin Reward System</div>
+        <div class="feature-desc">1 Rupee = 1 Coin. Post problems with coin rewards in escrow. When a solution is accepted, coins transfer directly to the solver.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📜</div>
+        <div class="feature-title">Auto Certificates</div>
+        <div class="feature-desc">Auto-generated PDF certificates issued when solutions are accepted — proof of real-world problem solving for students and professionals alike.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- FOOTER -->
+  <section style="padding: 30px 60px; display:flex; align-items:center; justify-content:space-between; color: var(--text-dim); font-size:13px;">
+    <div>
+      <span style="font-family:'Syne',sans-serif;font-weight:800;color:var(--yellow);font-size:18px;">ANTARAN</span>
+      <span style="margin-left:16px;">© 2026 · v1.0 MVP · Confidential</span>
+    </div>
+    <div>Target Launch: July 07, 2026</div>
+  </section>
+</main>
+
+<!-- ===== LOCKED OVERLAY ===== -->
+<div class="locked-overlay" id="lockedOverlay" onclick="closeLockedOverlay(event)">
+  <div class="locked-card">
+    <div class="locked-icon">🔒</div>
+    <div class="locked-title">Login Required</div>
+    <div class="locked-desc" id="lockedDesc">You need to be logged in to access this section.</div>
+    <button class="btn-primary" onclick="closeLockedAndOpenAuth()">Login / Register</button>
+    <button class="btn-secondary" style="margin-top:10px;width:100%" onclick="document.getElementById('lockedOverlay').classList.remove('active')">Cancel</button>
+  </div>
+</div>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="modal-overlay" id="authModal" onclick="handleModalClick(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Welcome to Antaran</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Success!</span>
+</div>
+
+
+
+<script type="module">
+
+import { createClient }
+from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
+const supabase = createClient(
+'https://pfznchqsfcuanujrhaur.supabase.co',
+'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBmem5jaHFzZmN1YW51anJoYXVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1NDI4NTMsImV4cCI6MjA5ODExODg1M30.DkKcbeDDxtp3COpxBc7W931WnPZnnztbyI9Bfd0Z5kc'
+);
+
+window.supabase = supabase;
+
+</script>
+
+
+
+<script>
+// ── STATE ──
+let currentUser = null;
+let pendingLockedPage = '';
+let activeAuthPreset = null; // 'student' | 'expert' | null
+
+// ── PARTICLES ──
+const pc = document.getElementById('particles');
+for(let i=0;i<18;i++){
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const s = Math.random()*4+2;
+  p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;background:${Math.random()>0.5?'rgba(254,197,30,0.3)':'rgba(212,175,55,0.2)'};animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s`;
+  pc.appendChild(p);
+}
+
+
+
+async function doStudentSignup(){
+
+const {error}=await supabase
+.from("students")
+.insert({
+
+full_name:document.getElementById("st_name").value,
+
+age:document.getElementById("st_age").value,
+
+gender:document.getElementById("st_gender").value,
+
+contact:document.getElementById("st_contact").value,
+
+address:document.getElementById("st_address").value,
+
+education:document.getElementById("st_edu").value,
+
+college:document.getElementById("st_college").value,
+
+email:document.getElementById("st_email").value,
+
+password:document.getElementById("st_pass").value
+
+});
+
+if(error){
+
+alert(error.message);
+
+}else{
+
+alert("Student Registered Successfully");
+
+}
+
+}
+
+
+
+async function doExpertSignup(){
+
+const {error}=await supabase
+.from("experts")
+.insert({
+
+full_name:document.getElementById("ex_name").value,
+
+age:document.getElementById("ex_age").value,
+
+gender:document.getElementById("ex_gender").value,
+
+aadhaar:document.getElementById("ex_aadhaar").value,
+
+education:document.getElementById("ex_edu").value,
+
+experience:document.getElementById("ex_exp").value,
+
+address:document.getElementById("ex_address").value,
+
+email:document.getElementById("ex_email").value,
+
+password:document.getElementById("ex_pass").value
+
+});
+
+if(error){
+
+alert(error.message);
+
+}else{
+
+alert("Expert Registered Successfully");
+
+}
+
+}
+
+
+
+
+async function doCompanySignup(){
+
+const {error}=await supabase
+.from("companies")
+.insert({
+
+company_name:document.getElementById("co_name").value,
+
+company_type:document.getElementById("co_type").value,
+
+registration_no:document.getElementById("co_reg").value,
+
+address:document.getElementById("co_address").value,
+
+contact:document.getElementById("co_contact").value,
+
+email:document.getElementById("co_email").value,
+
+password:document.getElementById("co_pass").value
+
+});
+
+if(error){
+
+alert(error.message);
+
+}else{
+
+alert("Company Registered Successfully");
+
+}
+
+}
+
+
+
+async function doLogin(){
+
+const email=document.getElementById("li_email").value;
+
+const password=document.getElementById("li_pass").value;
+
+const role=document.querySelector(
+'input[name="loginRole"]:checked'
+).value;
+
+let table="";
+
+if(role=="student") table="students";
+
+if(role=="expert") table="experts";
+
+if(role=="company") table="companies";
+
+const {data,error}=await supabase
+
+.from(table)
+
+.select("*")
+
+.eq("email",email)
+
+.eq("password",password)
+
+.single();
+
+if(error || !data){
+
+alert("Invalid Login");
+
+return;
+
+}
+
+alert("Welcome "+(data.full_name || data.company_name));
+
+loginUser({
+
+name:data.full_name || data.company_name,
+
+email:data.email,
+
+role:role,
+
+coins:data.coins
+
+});
+
+closeModal();
+
+}
+
+
+
+
+// ── COUNTER ANIMATION ──
+function animateCount(id, target, suffix='') {
+  const el = document.getElementById(id);
+  let cur = 0;
+  const step = target / 60;
+  const t = setInterval(()=>{
+    cur += step;
+    if(cur >= target){ cur = target; clearInterval(t); }
+    el.textContent = Math.floor(cur).toLocaleString() + suffix;
+  }, 25);
+}
+
+setTimeout(()=>{
+  animateCount('c1', 1240);
+  animateCount('c2', 4870);
+  animateCount('c3', 320);
+  animateCount('c4', 98500);
+}, 600);
+
+// ── AUTH HELPERS ──
+function openAuth(preset) {
+  activeAuthPreset = preset;
+  closeProfileDropdown();
+  if(currentUser) { showToast('You are already logged in!','ℹ️'); return; }
+  document.getElementById('modalTitle').textContent = 'Welcome to Antaran';
+  renderAuthChoice();
+  document.getElementById('authModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('authModal').classList.remove('active');
+}
+
+function handleModalClick(e) {
+  if(e.target === document.getElementById('authModal')) closeModal();
+}
+
+// Step 1: Login or Signup choice
+function renderAuthChoice() {
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <p style="color:var(--text-dim);font-size:13px;margin-bottom:20px;">Choose how you'd like to continue</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+      <button onclick="renderLogin()" style="padding:20px;background:rgba(254,197,30,0.1);border:1px solid rgba(254,197,30,0.3);border-radius:12px;color:var(--yellow);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;transition:all 0.2s" onmouseover="this.style.background='rgba(254,197,30,0.18)'" onmouseout="this.style.background='rgba(254,197,30,0.1)'">
+        🔑<br><span style="font-size:12px;font-weight:400;color:var(--text-dim)">Already have an account</span><br>Login
+      </button>
+      <button onclick="renderSignupChoice()" style="padding:20px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:12px;color:var(--gold);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;transition:all 0.2s" onmouseover="this.style.background='rgba(212,175,55,0.15)'" onmouseout="this.style.background='rgba(212,175,55,0.08)'">
+        ✨<br><span style="font-size:12px;font-weight:400;color:var(--text-dim)">New to Antaran</span><br>Sign Up
+      </button>
+    </div>
+  `;
+}
+
+// Login form
+function renderLogin() {
+  document.getElementById('modalTitle').textContent = 'Login';
+  const body = document.getElementById('modalBody');
+
+  body.innerHTML = `
+    <button onclick="renderAuthChoice()" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:6px">
+      ← Back
+    </button>
+
+    <div class="form-group">
+      <label class="form-label">Login As</label>
+
+      <div class="radio-group">
+
+        <label class="radio-option selected">
+          <input type="radio" name="loginRole" value="student" checked>
+          🎓 Student
+        </label>
+
+        <label class="radio-option">
+          <input type="radio" name="loginRole" value="expert">
+          👨‍💼 Expert
+        </label>
+
+        <label class="radio-option">
+          <input type="radio" name="loginRole" value="company">
+          🏢 Company
+        </label>
+
+      </div>
+
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" id="li_email" type="email" placeholder="you@example.com">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="li_pass" type="password" placeholder="Your password">
+    </div>
+
+    <button class="submit-btn" onclick="doLogin()">
+      Login to Antaran
+    </button>
+
+    <div class="divider">or</div>
+
+    <button
+      onclick="renderSignupChoice()"
+      style="width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text);cursor:pointer;font-size:14px">
+      Create an Account
+    </button>
+  `;
+
+  // Highlight selected radio button
+  document.querySelectorAll('input[name="loginRole"]').forEach(radio => {
+    radio.addEventListener('change', function () {
+      document.querySelectorAll('.radio-option').forEach(label => {
+        label.classList.remove('selected');
+      });
+      this.parentElement.classList.add('selected');
+    });
+  });
+}
+
+// Sign up: choose role
+function renderSignupChoice() {
+  document.getElementById('modalTitle').textContent = 'Create Account';
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <button onclick="renderAuthChoice()" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:6px">← Back</button>
+    <p style="color:var(--text-dim);font-size:13px;margin-bottom:20px;">Choose your role on the platform</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <button onclick="renderStudentSignup()" style="padding:22px 12px;background:rgba(254,197,30,0.08);border:1px solid rgba(254,197,30,0.25);border-radius:12px;color:var(--text);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--yellow)'" onmouseout="this.style.borderColor='rgba(254,197,30,0.25)'">
+        🎓<br><br>Student<br><span style="font-size:11px;font-weight:400;color:var(--text-dim)">Solve problems, earn coins & certificates</span>
+      </button>
+      <button onclick="renderExpertSignup()" style="padding:22px 12px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:12px;color:var(--text);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='rgba(212,175,55,0.25)'">
+        💼<br><br>Expert<br><span style="font-size:11px;font-weight:400;color:var(--text-dim)">Professional or company looking to post/solve</span>
+      </button>
+    </div>
+  `;
+}
+
+// Student signup
+function renderStudentSignup() {
+  document.getElementById('modalTitle').textContent = 'Student Registration';
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <button onclick="renderSignupChoice()" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:6px">← Back</button>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="st_name" placeholder="John Doe"></div>
+      <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="st_age" type="number" placeholder="21" min="14" max="60"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select class="form-select" id="st_gender">
+          <option value="">Select</option>
+          <option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Contact No.</label><input class="form-input" id="st_contact" placeholder="+91 98765 43210"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="st_address" placeholder="City, State"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Education Level</label><input class="form-input" id="st_edu" placeholder="B.Tech / B.Sc"></div>
+      <div class="form-group"><label class="form-label">College Name</label><input class="form-input" id="st_college" placeholder="Your university"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="st_email" type="email" placeholder="student@college.edu"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="st_pass" type="password" placeholder="Create a strong password"></div>
+    <button class="submit-btn" onclick="doStudentSignup()">Create Student Account</button>
+  `;
+}
+
+// Expert signup
+function renderExpertSignup() {
+  document.getElementById('modalTitle').textContent = 'Expert Registration';
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <button onclick="renderSignupChoice()" style="background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:6px">← Back</button>
+    <div class="radio-group" id="expertTypeGroup">
+      <label class="radio-option" id="ro_expert" onclick="selectExpertType('individual')">
+        <input type="radio" name="etype" value="individual"> 👤 Expert (Individual)
+      </label>
+      <label class="radio-option" id="ro_company" onclick="selectExpertType('company')">
+        <input type="radio" name="etype" value="company"> 🏢 As a Company
+      </label>
+    </div>
+    <div id="expertForm"></div>
+  `;
+  selectExpertType('individual');
+}
+
+function selectExpertType(type) {
+  const ro_e = document.getElementById('ro_expert');
+  const ro_c = document.getElementById('ro_company');
+  if(!ro_e) return;
+  ro_e.classList.toggle('selected', type==='individual');
+  ro_c.classList.toggle('selected', type==='company');
+  if(ro_e.querySelector('input')) ro_e.querySelector('input').checked = type==='individual';
+  if(ro_c.querySelector('input')) ro_c.querySelector('input').checked = type==='company';
+
+  const form = document.getElementById('expertForm');
+  if(type === 'company') {
+    form.innerHTML = `
+      <div class="form-group"><label class="form-label">Company Name</label><input class="form-input" id="co_name" placeholder="Acme Technologies Pvt. Ltd."></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Company Type</label><input class="form-input" id="co_type" placeholder="Startup / Enterprise / NGO"></div>
+        <div class="form-group"><label class="form-label">Registration No.</label><input class="form-input" id="co_reg" placeholder="CIN / GSTIN"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="co_address" placeholder="Registered office address"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Contact No.</label><input class="form-input" id="co_contact" placeholder="+91 ..."></div>
+        <div class="form-group"><label class="form-label">Company Email</label><input class="form-input" id="co_email" type="email" placeholder="info@company.com"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="co_pass" type="password" placeholder="Create a password"></div>
+      <button class="submit-btn" onclick="doCompanySignup()">Register Company</button>
+    `;
+  } else {
+    form.innerHTML = `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="ex_name" placeholder="Dr. Ramesh Iyer"></div>
+        <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="ex_age" type="number" placeholder="45"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-select" id="ex_gender">
+            <option value="">Select</option><option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Aadhaar No.</label><input class="form-input" id="ex_aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Education</label><input class="form-input" id="ex_edu" placeholder="M.Tech / PhD / B.E."></div>
+        <div class="form-group"><label class="form-label">Working Experience</label><input class="form-input" id="ex_exp" placeholder="e.g. 15 years in ML"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="ex_address" placeholder="City, State"></div>
+      <div class="form-group"><label class="form-label">Contact Email</label><input class="form-input" id="ex_email" type="email" placeholder="expert@email.com"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="ex_pass" type="password" placeholder="Create a strong password"></div>
+      <button class="submit-btn" onclick="doExpertSignup()">Register as Expert</button>
+    `;
+  }
+}
+
+// ── FORM SUBMISSION HANDLERS ──
+function doLogin() {
+  const email = document.getElementById('li_email').value.trim();
+  const pass = document.getElementById('li_pass').value;
+  if(!email || !pass) { showToast('Please fill in all fields','⚠️'); return; }
+  // Simulate login
+  loginUser({ name: email.split('@')[0], email, role: 'User', coins: 500 });
+  closeModal();
+}
+
+function doStudentSignup() {
+  const name = document.getElementById('st_name').value.trim();
+  const email = document.getElementById('st_email').value.trim();
+  if(!name || !email) { showToast('Please fill in all required fields','⚠️'); return; }
+  loginUser({ name, email, role: 'Student', coins: 100 });
+  closeModal();
+}
+
+function doCompanySignup() {
+  const name = document.getElementById('co_name').value.trim();
+  const email = document.getElementById('co_email').value.trim();
+  if(!name || !email) { showToast('Please fill in all required fields','⚠️'); return; }
+  loginUser({ name, email, role: 'Company', coins: 0 });
+  closeModal();
+}
+
+function doExpertSignup() {
+  const name = document.getElementById('ex_name').value.trim();
+  const email = document.getElementById('ex_email').value.trim();
+  if(!name || !email) { showToast('Please fill in all required fields','⚠️'); return; }
+  loginUser({ name, email, role: 'Expert', coins: 200 });
+  closeModal();
+}
+
+function loginUser(user) {
+  currentUser = user;
+  // Update UI
+  const initials = user.name.slice(0,2).toUpperCase();
+  document.getElementById('avatarEl').textContent = initials;
+  document.getElementById('profileNameEl').textContent = user.name;
+  document.getElementById('coinDisplay').style.display = 'flex';
+  document.getElementById('coinBalance').textContent = user.coins;
+  // Unlock nav items
+  document.querySelectorAll('.nav-item.locked').forEach(el => {
+    el.classList.remove('locked');
+    el.querySelector('.lock-badge')?.remove();
+  });
+  // Update dropdown
+  document.getElementById('ddLoginBtn').style.display = 'none';
+  document.getElementById('ddProfileBtn').style.display = 'flex';
+  document.getElementById('ddDiv').style.display = 'block';
+  document.getElementById('ddLogoutBtn').style.display = 'flex';
+  showToast(`Welcome, ${user.name}! 🎉`,'✅');
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('avatarEl').textContent = '?';
+  document.getElementById('profileNameEl').textContent = 'Guest';
+  document.getElementById('coinDisplay').style.display = 'none';
+  document.querySelectorAll('.nav-item').forEach(el => {
+    const label = el.querySelector('.nav-label')?.textContent;
+    const locked = ['Problems','Leaderboard','Preview','Profile Details'];
+    if(locked.includes(label) && !el.querySelector('.lock-badge')) {
+      el.classList.add('locked');
+      const badge = document.createElement('span');
+      badge.className = 'lock-badge';
+      badge.textContent = '🔒';
+      el.appendChild(badge);
+    }
+  });
+  document.getElementById('ddLoginBtn').style.display = 'flex';
+  document.getElementById('ddProfileBtn').style.display = 'none';
+  document.getElementById('ddDiv').style.display = 'none';
+  document.getElementById('ddLogoutBtn').style.display = 'none';
+  closeProfileDropdown();
+  showToast('Logged out successfully','👋');
+}
+
+// ── LOCKED PAGE ──
+function requireLogin(page) {
+  if(currentUser) {
+    showToast(`Opening ${page}...`, '🔓');
+    return;
+  }
+  pendingLockedPage = page;
+  document.getElementById('lockedDesc').textContent = `You need to be logged in to access "${page}".`;
+  document.getElementById('lockedOverlay').classList.add('active');
+}
+
+function closeLockedOverlay(e) {
+  if(e.target === document.getElementById('lockedOverlay'))
+    document.getElementById('lockedOverlay').classList.remove('active');
+}
+
+function closeLockedAndOpenAuth() {
+  document.getElementById('lockedOverlay').classList.remove('active');
+  setTimeout(()=> openAuth(null), 150);
+}
+
+// ── PROFILE DROPDOWN ──
+function toggleProfileDropdown() {
+  document.getElementById('profileDropdown').classList.toggle('active');
+}
+
+function closeProfileDropdown() {
+  document.getElementById('profileDropdown').classList.remove('active');
+}
+
+document.addEventListener('click', e => {
+  if(!e.target.closest('#profileBtn') && !e.target.closest('#profileDropdown'))
+    closeProfileDropdown();
+});
+
+// ── TOAST ──
+function showToast(msg, icon='✅') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 3200);
+}
+
+// Handle preset from sidebar
+window.openAuth = (function(orig) {
+  return function(preset) {
+    if(currentUser) { showToast('You are already logged in!','ℹ️'); return; }
+    activeAuthPreset = preset;
+    document.getElementById('modalTitle').textContent = 'Welcome to Antaran';
+    if(preset === 'student') {
+      document.getElementById('authModal').classList.add('active');
+      renderSignupChoice();
+      setTimeout(renderStudentSignup, 10);
+    } else if(preset === 'expert') {
+      document.getElementById('authModal').classList.add('active');
+      renderSignupChoice();
+      setTimeout(renderExpertSignup, 10);
+    } else {
+      renderAuthChoice();
+      document.getElementById('authModal').classList.add('active');
+    }
+  };
+})(window.openAuth);
+</script>
+</body>
+</html>
